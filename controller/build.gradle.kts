@@ -1,0 +1,15 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+android {
+    namespace = "com.dualgyrox.controller"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "com.dualgyrox.controller"
+        minSdk = 26
+        targetSdk = 28
+        versionCode = 1
+        versionName = "0.1-prototype"
+    }
+}
