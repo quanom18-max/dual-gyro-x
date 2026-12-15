@@ -1,32 +1,47 @@
-name: Android APK builds
+name: DUAL GYRO X - Build APKs
+
 on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  build:
+  android-apks:
+    name: Build controller and receiver
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Verify Android SDK on runner
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          test -d "$ANDROID_HOME/platforms" || { echo "Android SDK platforms directory missing"; exit 1; }
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - name: Build both debug APKs
-        run: gradle :controller:assembleDebug :receiver:assembleDebug
-      - uses: actions/upload-artifact@v4
+        run: gradle --no-daemon :controller:assembleDebug :receiver:assembleDebug
+
+      - name: Upload APK files
+        uses: actions/upload-artifact@v4
         with:
-          name: dual-gyro-x-debug-apks
+          name: dual-gyro-x-apks
           path: |
             controller/build/outputs/apk/debug/controller-debug.apk
             receiver/build/outputs/apk/debug/receiver-debug.apk
           if-no-files-found: error
+          retention-days: 14
